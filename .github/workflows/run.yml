@@ -1,0 +1,43 @@
+name: run
+
+# Runs a script in a checkout of egoist/mygo, e.g.
+#   gh workflow run run.yml -R egoist/temp-runner -f ref=main -f script='go test ./...'
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit of egoist/mygo
+        default: main
+      os:
+        description: Runner image
+        default: windows-latest
+      script:
+        description: Bash script to run in the checkout
+        default: go test ./...
+
+jobs:
+  run:
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: egoist/mygo
+          ref: ${{ inputs.ref }}
+          ssh-key: ${{ secrets.MYGO_DEPLOY_KEY }}
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@v2
+      - name: Run
+        shell: bash
+        env:
+          SCRIPT: ${{ inputs.script }}
+        run: eval "$SCRIPT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artifacts
+          path: artifacts
+          if-no-files-found: ignore
