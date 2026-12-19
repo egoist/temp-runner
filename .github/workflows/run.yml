@@ -24,7 +24,6 @@ jobs:
         with:
           repository: egoist/mygo
           ref: ${{ inputs.ref }}
-          ssh-key: ${{ secrets.MYGO_DEPLOY_KEY }}
           persist-credentials: false
       - uses: actions/setup-go@v5
         with:
